@@ -1,0 +1,11 @@
+{
+    "customer_ui": [],
+    "kasir_ui": [],
+    "admin_accounts": [
+        {
+            "username": "admin",
+            "password": "admin123",
+            "is_super": true
+        }
+    ]
+}
