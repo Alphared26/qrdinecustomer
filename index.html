@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cafe Cihuy - Customer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #ff7b54;
+        --bg: #f5f5f8;
+      }
+      body {
+        background: var(--bg);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        padding-bottom: 90px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+      .navbar-brand-logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--primary);
+        margin-right: 8px;
+        overflow: hidden;
+      }
+      .navbar-brand-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .hero-card {
+        border-radius: 18px;
+        background: linear-gradient(135deg, #ff7b54, #ffb347);
+        color: #fff;
+        padding: 16px;
+        box-shadow: 0 8px 20px rgba(255, 123, 84, 0.35);
+      }
+      .status-badge {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+      .menu-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(148, 163, 184, 0.25);
+        overflow: hidden;
+      }
+      .menu-img {
+        width: 90px;
+        height: 90px;
+        border-radius: 14px;
+        object-fit: cover;
+      }
+      .menu-disabled {
+        filter: grayscale(1);
+        opacity: 0.7;
+      }
+      .category-pill {
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .category-pill.active {
+        background: var(--primary);
+        color: #fff;
+      }
+      .bottom-cart {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #fff;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.25);
+        padding: 10px 12px;
+        z-index: 50;
+      }
+      .bottom-cart button {
+        border-radius: 999px;
+      }
+      footer {
+        margin-top: 24px;
+        padding: 16px 0 100px;
+        font-size: 13px;
+        color: #64748b;
+      }
+      footer a {
+        text-decoration: none;
+        color: #0f766e;
+      }
+      .history-card {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        padding: 10px 12px;
+      }
+      .badge-status-small {
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 2px 8px;
+      }
+      /* Tambahan style untuk modal list */
+      .modal-item-row {
+        border-bottom: 1px dashed #e2e8f0;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+      }
+      .modal-item-row:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      id="customer-navbar"
+      class="navbar navbar-light bg-white sticky-top shadow-sm"
+    >
+      <div class="container-fluid px-3">
+        <div class="d-flex align-items-center">
+          <div class="navbar-brand d-flex align-items-center mb-0">
+            <span id="customer-logo-box" class="navbar-brand-logo">C</span>
+            <span id="customer-cafe-name" class="fw-semibold">Cafe Cihuy</span>
+          </div>
+        </div>
+        <div class="d-flex flex-column text-end">
+          <span id="nav-table" class="fw-semibold small text-primary"
+            >Meja</span
+          >
+          <small id="nav-status" class="text-muted small">Status: -</small>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container py-3">
+      <div id="promo-banner" class="mb-3 d-none">
+        <img
+          id="promo-banner-img"
+          class="img-fluid rounded-3 shadow-sm"
+          alt="Promo spesial"
+        />
+      </div>
+
+      <div class="hero-card mb-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 id="hero-title" class="mb-1">Selamat datang di Cafe Cihuy</h5>
+            <p class="mb-2 small">
+              Silakan pilih menu, buat pesanan, lalu bayar dengan QRIS /
+              e-wallet.
+            </p>
+            <div>
+              <span id="status-badge" class="status-badge bg-light text-dark">
+                Status: Belum pesan
+              </span>
+            </div>
+          </div>
+          <div class="text-end">
+            <small class="d-block mb-1">Ringkasan</small>
+            <div class="fw-bold" id="last-total">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="nav nav-pills small mb-3" id="customer-tabs">
+        <li class="nav-item">
+          <button
+            class="nav-link active"
+            id="tab-active-btn"
+            data-view="active"
+          >
+            Pesan Baru
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" id="tab-history-btn" data-view="history">
+            Riwayat Pesanan
+          </button>
+        </li>
+      </ul>
+
+      <div id="section-active">
+        <div class="mb-3">
+          <input
+            type="search"
+            id="search-input"
+            class="form-control form-control-sm"
+            placeholder="Cari menu makanan / minuman..."
+          />
+        </div>
+        <div class="mb-3">
+          <div class="d-flex gap-2 overflow-auto">
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill active"
+              data-cat="ALL"
+            >
+              Semua
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill"
+              data-cat="Makanan"
+            >
+              Makanan
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill"
+              data-cat="Snack"
+            >
+              Snack
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill"
+              data-cat="Minuman"
+            >
+              Minuman
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill"
+              data-cat="Dessert"
+            >
+              Dessert
+            </button>
+            <button
+              class="btn btn-outline-secondary btn-sm category-pill"
+              data-cat="Lainnya"
+            >
+              Lainnya
+            </button>
+          </div>
+        </div>
+
+        <div id="menu-list" class="d-flex flex-column gap-2 mb-3"></div>
+
+        <div class="text-center my-3">
+          <button id="btn-new-order" class="btn btn-outline-primary btn-sm">
+            Buat Pesanan Lagi
+          </button>
+        </div>
+      </div>
+
+      <div id="section-history" class="d-none">
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0">Riwayat Pesanan Meja Ini</h6>
+              <small
+                id="history-countdown"
+                class="text-danger fw-semibold"
+              ></small>
+            </div>
+            <p class="small text-muted mb-2">
+              Riwayat hanya ditampilkan maksimal 10 menit setelah pesanan
+              dibuat. 
+              <br>
+              *Untuk pembatalan silahkan hubungi kasir
+            </p>
+            <div id="history-list" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+        <div class="d-grid">
+          <button id="btn-history-new-order" class="btn btn-primary">
+            Buat Pesanan Baru
+          </button>
+        </div>
+      </div>
+
+      <footer class="text-center">
+        <div class="mb-1">
+          <strong id="footer-cafe-name">Cafe Cihuy</strong> &copy;
+          <span id="year-footer"></span>. All rights reserved.
+        </div>
+        <div>
+          Ikuti kami:
+          <a id="footer-instagram-link" href="#" target="_blank">Instagram</a> •
+          <a id="footer-tiktok-link" href="#" target="_blank">TikTok</a> •
+          <a id="footer-facebook-link" href="#" target="_blank">Facebook</a>
+        </div>
+      </footer>
+    </div>
+
+    <div class="bottom-cart">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted" id="cart-count">0 item</div>
+          <div class="fw-bold" id="cart-total">Rp 0</div>
+        </div>
+        <button id="btn-submit-order" class="btn btn-primary px-4">
+          Buat Pesanan
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="orderConfirmationModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Konfirmasi Pesanan</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="modal-cart-items" class="mb-3"></div>
+            <div class="d-flex justify-content-between border-top pt-2 mt-2">
+              <span class="fw-bold">Total Pembayaran</span>
+              <span class="fw-bold text-primary" id="modal-cart-total-text"
+                >Rp 0</span
+              >
+            </div>
+            <div class="text-center mt-3">
+              <small class="text-muted"
+                >Pastikan pesanan Anda sudah benar.</small
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              id="btn-confirm-pay"
+            >
+              Bayar Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      const API_BASE = "api";
+
+      function getParam(name) {
+        const url = new URL(window.location.href);
+        return url.searchParams.get(name);
+      }
+
+      const token = getParam("token") || "no-token";
+
+      let currentTableNumber = null;
+      let currentOrder = null;
+      let menuList = [];
+      let cart = [];
+      let uiSettings = {};
+      let currentView = "active";
+
+      const navTableEl = document.getElementById("nav-table");
+      const navStatusEl = document.getElementById("nav-status");
+      const statusBadgeEl = document.getElementById("status-badge");
+      const lastTotalEl = document.getElementById("last-total");
+      const menuListEl = document.getElementById("menu-list");
+      const cartCountEl = document.getElementById("cart-count");
+      const cartTotalEl = document.getElementById("cart-total");
+      const btnSubmit = document.getElementById("btn-submit-order");
+      const btnNewOrder = document.getElementById("btn-new-order");
+      const searchInput = document.getElementById("search-input");
+      const yearFooter = document.getElementById("year-footer");
+      const bottomCart = document.querySelector(".bottom-cart");
+      const sectionActive = document.getElementById("section-active");
+      const sectionHistory = document.getElementById("section-history");
+      const tabActiveBtn = document.getElementById("tab-active-btn");
+      const tabHistoryBtn = document.getElementById("tab-history-btn");
+      const historyListEl = document.getElementById("history-list");
+      const btnHistoryNewOrder = document.getElementById(
+        "btn-history-new-order"
+      );
+      const historyCountdownEl = document.getElementById("history-countdown");
+
+      // (BARU) Element untuk Modal
+      const confirmationModalEl = document.getElementById(
+        "orderConfirmationModal"
+      );
+      // Pastikan bootstrap sudah terload
+      const confirmationModal = new bootstrap.Modal(confirmationModalEl);
+      const modalCartItemsEl = document.getElementById("modal-cart-items");
+      const modalCartTotalTextEl = document.getElementById(
+        "modal-cart-total-text"
+      );
+      const btnConfirmPay = document.getElementById("btn-confirm-pay");
+
+      let historyCountdownInterval = null;
+      let historyExpireAt = null; // timestamp ms
+
+      yearFooter.textContent = new Date().getFullYear();
+
+      function formatRupiah(n) {
+        return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+      }
+
+      // ====== UI CUSTOMER DARI settings.php ======
+      function applyCustomerUI() {
+        const ui = uiSettings || {};
+
+        const cafeName = ui.cafe_name || "Cafe Cihuy";
+        const navbarColor = ui.navbar_color || "#ffffff";
+        const bgColor = ui.bg_color || "#f5f5f8";
+
+        const navbar = document.getElementById("customer-navbar");
+        navbar.style.backgroundColor = navbarColor;
+
+        document.body.style.backgroundColor = bgColor;
+        if (ui.bg_image_url) {
+          document.body.style.backgroundImage = "url(" + ui.bg_image_url + ")";
+        } else {
+          document.body.style.backgroundImage = "none";
+        }
+
+        const logoBox = document.getElementById("customer-logo-box");
+        const cafeNameEl = document.getElementById("customer-cafe-name");
+        const heroTitleEl = document.getElementById("hero-title");
+        const footerCafe = document.getElementById("footer-cafe-name");
+
+        cafeNameEl.textContent = cafeName;
+        heroTitleEl.textContent = "Selamat datang di " + cafeName;
+        footerCafe.textContent = cafeName;
+
+        if (ui.logo_url) {
+          logoBox.innerHTML = `<img src="${ui.logo_url}" alt="Logo">`;
+        } else {
+          logoBox.textContent = cafeName.trim()
+            ? cafeName.trim().charAt(0).toUpperCase()
+            : "C";
+        }
+
+        // banner
+        const bannerBox = document.getElementById("promo-banner");
+        const bannerImg = document.getElementById("promo-banner-img");
+        if (ui.banner_enabled && ui.banner_url) {
+          bannerImg.src = ui.banner_url;
+          bannerBox.classList.remove("d-none");
+        } else {
+          bannerBox.classList.add("d-none");
+        }
+
+        // footer sosmed
+        if (ui.footer_instagram) {
+          document.getElementById("footer-instagram-link").href =
+            ui.footer_instagram;
+        }
+        if (ui.footer_tiktok) {
+          document.getElementById("footer-tiktok-link").href = ui.footer_tiktok;
+        }
+        if (ui.footer_facebook) {
+          document.getElementById("footer-facebook-link").href =
+            ui.footer_facebook;
+        }
+      }
+
+      async function loadCustomerUI() {
+        try {
+          const res = await fetch(`${API_BASE}/settings.php?mode=get_ui`);
+          if (!res.ok) return;
+          const data = await res.json();
+
+          if (data.customer && typeof data.customer === "object") {
+            uiSettings = data.customer;
+          } else if (data.customer_ui) {
+            uiSettings = data.customer_ui;
+          } else {
+            uiSettings = {};
+          }
+
+          applyCustomerUI();
+        } catch (e) {
+          console.error("Gagal load UI customer:", e);
+        }
+      }
+
+      // ====== VIEW ACTIVE / HISTORY ======
+      function switchView(view) {
+        currentView = view;
+        if (view === "active") {
+          tabActiveBtn.classList.add("active");
+          tabHistoryBtn.classList.remove("active");
+          sectionActive.classList.remove("d-none");
+          sectionHistory.classList.add("d-none");
+          bottomCart.classList.remove("d-none");
+        } else {
+          tabActiveBtn.classList.remove("active");
+          tabHistoryBtn.classList.add("active");
+          sectionActive.classList.add("d-none");
+          sectionHistory.classList.remove("d-none");
+          bottomCart.classList.add("d-none");
+
+          // selalu ambil riwayat dari server, tanpa localStorage
+          fetchHistory();
+        }
+      }
+
+      tabActiveBtn.addEventListener("click", () => switchView("active"));
+      tabHistoryBtn.addEventListener("click", () => switchView("history"));
+      btnHistoryNewOrder.addEventListener("click", () => {
+        window.location.href =
+          "customer.html?token=" + encodeURIComponent(token);
+      });
+
+      // ====== Table info dari token ======
+      function initTableInfo() {
+        navTableEl.innerText = "Meja";
+        fetch(`${API_BASE}/tables.php`)
+          .then((res) => res.json())
+          .then((tables) => {
+            const t = (tables || []).find((row) => row.token === token);
+            if (t && t.number) {
+              currentTableNumber = t.number;
+              navTableEl.innerText = "Meja " + t.number;
+            } else {
+              navTableEl.innerText = "Meja";
+            }
+          })
+          .catch(() => {
+            navTableEl.innerText = "Meja";
+          });
+      }
+
+      // ====== Status pesanan aktif ======
+      function setStatusUI(order) {
+        if (!order) {
+          currentOrder = null;
+          navStatusEl.textContent = "Status: Belum pesan";
+          statusBadgeEl.className = "status-badge bg-light text-dark";
+          statusBadgeEl.textContent = "Status: Belum pesan";
+          lastTotalEl.textContent = "Rp 0";
+          return;
+        }
+
+        currentOrder = order;
+        let text = "";
+        let badgeClass = "status-badge bg-light text-dark";
+
+        if (!order.paid && order.status === "pending_bayar") {
+          text = "Menunggu pembayaran";
+          badgeClass = "status-badge bg-warning text-dark";
+        } else if (order.paid && order.status === "pending_bayar") {
+          text = "Sudah dibayar, menunggu diproses";
+          badgeClass = "status-badge bg-info text-dark";
+        } else if (order.paid && order.status === "diproses") {
+          text = "Sedang diproses dapur";
+          badgeClass = "status-badge bg-info text-dark";
+        } else if (order.paid && order.status === "matang") {
+          text = "Masakan sudah matang";
+          badgeClass = "status-badge bg-primary text-white";
+        } else if (order.paid && order.status === "disajikan") {
+          text = "Pesanan sudah disajikan";
+          badgeClass = "status-badge bg-success text-white";
+        } else if (order.status === "batal") {
+          text = "Pesanan dibatalkan";
+          badgeClass = "status-badge bg-danger text-white";
+        } else {
+          text = "Status: " + order.status;
+        }
+
+        navStatusEl.textContent = "Status: " + text;
+        statusBadgeEl.className = badgeClass;
+        statusBadgeEl.textContent = text;
+
+        const total =
+          order.total != null
+            ? Number(order.total)
+            : (Number(order.subtotal) || 0) + (Number(order.tax) || 0);
+        lastTotalEl.textContent = formatRupiah(total);
+      }
+
+      function fetchCurrentOrder() {
+        fetch(
+          `${API_BASE}/orders.php?mode=by_token&token=${encodeURIComponent(
+            token
+          )}`
+        )
+          .then((res) => res.json())
+          .then((order) => {
+            setStatusUI(order);
+          })
+          .catch(() => {});
+      }
+
+      // ====== COUNTDOWN RIWAYAT ======
+      function stopHistoryCountdown() {
+        if (historyCountdownInterval) {
+          clearInterval(historyCountdownInterval);
+          historyCountdownInterval = null;
+        }
+        historyExpireAt = null;
+        if (historyCountdownEl) {
+          historyCountdownEl.textContent = "";
+        }
+      }
+
+      function updateHistoryCountdown() {
+        if (!historyExpireAt) {
+          stopHistoryCountdown();
+          return;
+        }
+        const now = Date.now();
+        const remain = historyExpireAt - now;
+        if (remain <= 0) {
+          stopHistoryCountdown();
+          if (currentView === "history") {
+            fetchHistory();
+          }
+          return;
+        }
+        const s = Math.floor(remain / 1000);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        if (historyCountdownEl) {
+          historyCountdownEl.textContent =
+            "Riwayat akan hilang dalam " + mm + ":" + ss;
+        }
+      }
+
+      function setupHistoryCountdownFromOrders(orders) {
+        if (!orders || orders.length === 0) {
+          stopHistoryCountdown();
+          return;
+        }
+
+        let maxExpire = 0;
+        orders.forEach((o) => {
+          if (!o.created_at) return;
+          const t = new Date(o.created_at).getTime();
+          if (!isNaN(t)) {
+            const exp = t + 10 * 60 * 1000;
+            if (exp > maxExpire) maxExpire = exp;
+          }
+        });
+
+        if (!maxExpire) {
+          stopHistoryCountdown();
+          return;
+        }
+
+        historyExpireAt = maxExpire;
+        updateHistoryCountdown();
+
+        if (!historyCountdownInterval) {
+          historyCountdownInterval = setInterval(updateHistoryCountdown, 1000);
+        }
+      }
+
+      // ====== Riwayat pesanan ======
+      function renderHistoryList(orders) {
+        historyListEl.innerHTML = "";
+        if (!orders || orders.length === 0) {
+          historyListEl.innerHTML =
+            '<div class="text-center text-muted small py-3">Belum ada riwayat pesanan (maks 10 menit terakhir).</div>';
+          return;
+        }
+
+        orders.forEach((o) => {
+          const card = document.createElement("div");
+          card.className = "history-card";
+
+          const timeStr = o.created_at
+            ? new Date(o.created_at).toLocaleString("id-ID", {
+                dateStyle: "short",
+                timeStyle: "short",
+              })
+            : "-";
+
+          let statusLabel = "";
+          let statusClass = "bg-light text-dark";
+          if (o.status === "pending_bayar") {
+            statusLabel = o.paid ? "Sudah Bayar" : "Menunggu Bayar";
+            statusClass = o.paid
+              ? "bg-success text-white"
+              : "bg-warning text-dark";
+          } else if (o.status === "diproses") {
+            statusLabel = "Diproses";
+            statusClass = "bg-info text-dark";
+          } else if (o.status === "matang") {
+            statusLabel = "Matang";
+            statusClass = "bg-primary text-white";
+          } else if (o.status === "disajikan") {
+            statusLabel = "Disajikan";
+            statusClass = "bg-success text-white";
+          } else if (o.status === "batal") {
+            statusLabel = "Batal";
+            statusClass = "bg-danger text-white";
+          } else {
+            statusLabel = o.status;
+          }
+
+          const itemsHtml = (o.items || [])
+            .map(
+              (i) =>
+                `${i.name} x${i.qty} (${formatRupiah(
+                  Number(i.price) * Number(i.qty)
+                )})`
+            )
+            .join("<br>");
+
+          const total =
+            o.total != null
+              ? Number(o.total)
+              : (Number(o.subtotal) || 0) + (Number(o.tax) || 0);
+
+          card.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <div>
+                <div class="small text-muted">${timeStr}</div>
+                <div class="fw-semibold">Order: ${
+                  o.order_code || "#" + o.id
+                }</div>
+              </div>
+              <span class="badge badge-status-small ${statusClass}">
+                ${statusLabel}
+              </span>
+            </div>
+            <div class="small mb-1">
+              ${
+                itemsHtml ||
+                '<span class="text-muted">Detail item tidak tersedia.</span>'
+              }
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <span class="small text-muted">Total</span>
+              <span class="fw-semibold">${formatRupiah(total)}</span>
+            </div>
+          `;
+          historyListEl.appendChild(card);
+        });
+      }
+
+      function fetchHistory() {
+        fetch(
+          `${API_BASE}/orders.php?mode=history_by_token&token=${encodeURIComponent(
+            token
+          )}`
+        )
+          .then((res) => res.json())
+          .then((orders) => {
+            if (orders && !Array.isArray(orders) && orders.error) {
+              console.error("Error history:", orders.error);
+              historyListEl.innerHTML =
+                '<div class="text-center text-danger small py-3">Gagal memuat riwayat pesanan.</div>';
+              stopHistoryCountdown();
+              return;
+            }
+            renderHistoryList(orders);
+            setupHistoryCountdownFromOrders(orders || []);
+          })
+          .catch((err) => {
+            console.error(err);
+            historyListEl.innerHTML =
+              '<div class="text-center text-danger small py-3">Gagal memuat riwayat pesanan.</div>';
+            stopHistoryCountdown();
+          });
+      }
+
+      // ====== Menu & keranjang ======
+      function renderMenuList() {
+        const term = (searchInput.value || "").toLowerCase();
+        const activeCatBtn = document.querySelector(".category-pill.active");
+        const activeCat = activeCatBtn
+          ? activeCatBtn.getAttribute("data-cat")
+          : "ALL";
+
+        menuListEl.innerHTML = "";
+
+        const filtered = menuList.filter((m) => {
+          const matchSearch =
+            !term ||
+            (m.name || "").toLowerCase().includes(term) ||
+            (m.description || "").toLowerCase().includes(term);
+          const matchCat =
+            activeCat === "ALL" || (m.category || "Lainnya") === activeCat;
+          return matchSearch && matchCat;
+        });
+
+        if (filtered.length === 0) {
+          menuListEl.innerHTML =
+            '<div class="text-center text-muted small py-4">Menu tidak ditemukan.</div>';
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const inCart = cart.find((c) => c.menu_id === item.id);
+          const qty = inCart ? inCart.qty : 0;
+          const isDisabled = !item.is_active;
+
+          const card = document.createElement("div");
+          card.className = "card menu-card";
+          card.innerHTML = `
+            <div class="card-body d-flex">
+              <div class="me-3">
+                ${
+                  item.image_url
+                    ? `<img src="${item.image_url}" class="menu-img ${
+                        isDisabled ? "menu-disabled" : ""
+                      }" alt="${item.name}">`
+                    : `<div class="menu-img d-flex align-items-center justify-content-center bg-light ${
+                        isDisabled ? "menu-disabled" : ""
+                      }">
+                          <span class="small text-muted">No Image</span>
+                        </div>`
+                }
+              </div>
+              <div class="flex-grow-1 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <div>
+                    <div class="fw-semibold ${
+                      isDisabled ? "text-muted" : ""
+                    }">${item.name}</div>
+                    <div class="small text-muted">
+                      ${item.category || "Lainnya"} • ${formatRupiah(
+            item.price
+          )}
+                    </div>
+                  </div>
+                </div>
+                <div class="small text-muted flex-grow-1 mb-2" style="min-height:18px;">
+                  ${item.description || ""}
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="small ${
+                    isDisabled ? "text-danger fw-semibold" : "text-muted"
+                  }">
+                    ${
+                      isDisabled
+                        ? "Kosong / Habis"
+                        : qty > 0
+                        ? `Di keranjang: ${qty}x`
+                        : ""
+                    }
+                  </div>
+                  <div>
+                    <button
+                      class="btn btn-sm btn-outline-secondary me-1"
+                      onclick="updateCart(${item.id}, -1)"
+                      ${qty === 0 ? "disabled" : ""}
+                    >-</button>
+                    <button
+                      class="btn btn-sm btn-primary"
+                      onclick="updateCart(${item.id}, 1)"
+                      ${isDisabled ? "disabled" : ""}
+                    >+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          menuListEl.appendChild(card);
+        });
+      }
+
+      function renderCartSummary() {
+        const totalItems = cart.reduce((s, it) => s + it.qty, 0);
+        const subtotal = cart.reduce((s, it) => s + it.price * it.qty, 0);
+        cartCountEl.textContent = `${totalItems} item`;
+        cartTotalEl.textContent = formatRupiah(subtotal);
+        btnSubmit.disabled = totalItems === 0;
+      }
+
+      function updateCart(menuId, delta) {
+        const idNum = Number(menuId);
+        const item = menuList.find((m) => m.id === idNum);
+        if (!item) return;
+        if (!item.is_active && delta > 0) return;
+
+        let c = cart.find((x) => x.menu_id === idNum);
+        if (!c) {
+          if (delta <= 0) return;
+          c = {
+            menu_id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: 0,
+          };
+          cart.push(c);
+        }
+        c.qty += delta;
+        if (c.qty <= 0) {
+          cart = cart.filter((x) => x.menu_id !== idNum);
+        }
+        renderCartSummary();
+        renderMenuList();
+      }
+
+      // supaya onclick="updateCart()" di HTML bisa akses
+      window.updateCart = updateCart;
+
+      // ====== (MODIFIED) Klik Tombol "Buat Pesanan" ======
+      // Sekarang fungsinya hanya membuka Modal, tidak langsung submit ke API
+      btnSubmit.addEventListener("click", () => {
+        if (cart.length === 0) return;
+
+        // 1. Hitung ulang total dan buat HTML list
+        let listHtml = "";
+        let grandTotal = 0;
+
+        cart.forEach((item) => {
+          const subtotal = item.price * item.qty;
+          grandTotal += subtotal;
+          listHtml += `
+            <div class="modal-item-row d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="fw-semibold">${item.name}</div>
+                    <small class="text-muted">${item.qty} x ${formatRupiah(
+            item.price
+          )}</small>
+                </div>
+                <div class="fw-semibold small mt-1">
+                    ${formatRupiah(subtotal)}
+                </div>
+            </div>
+            `;
+        });
+
+        // 2. Isi ke modal
+        modalCartItemsEl.innerHTML = listHtml;
+        modalCartTotalTextEl.innerText = formatRupiah(grandTotal);
+
+        // 3. Tampilkan modal
+        confirmationModal.show();
+      });
+
+      // ====== (NEW) Klik Tombol "Bayar Sekarang" di Modal ======
+      // Logika pengiriman API dipindahkan ke sini
+      btnConfirmPay.addEventListener("click", () => {
+        // Sembunyikan modal agar tidak double klik
+        confirmationModal.hide();
+
+        const itemsPayload = cart.map((it) => ({
+          menu_id: it.menu_id,
+          name: it.name,
+          price: it.price,
+          qty: it.qty,
+        }));
+        const payload = {
+          action: "create",
+          token,
+          table_number: currentTableNumber,
+          items: itemsPayload,
+        };
+
+        // Ubah teks tombol di modal (opsional, tapi modal sudah diclose)
+        // Kita ubah tombol submit utama saja untuk indikator loading
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memproses...";
+
+        fetch(`${API_BASE}/orders.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (!data || !data.success) {
+              alert(
+                "Gagal membuat pesanan: " +
+                  (data && data.error ? data.error : "Tidak diketahui")
+              );
+              // Kembalikan tombol jika gagal
+              btnSubmit.disabled = false;
+              btnSubmit.textContent = "Buat Pesanan";
+              return;
+            }
+            localStorage.setItem(
+              "qr_dine_last_order_id_" + token,
+              data.order_id
+            );
+            window.location.href =
+              "payment.html?order_id=" +
+              encodeURIComponent(data.order_id) +
+              "&token=" +
+              encodeURIComponent(token);
+          })
+          .catch((err) => {
+            console.error(err);
+            alert("Gagal membuat pesanan. Coba lagi.");
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = "Buat Pesanan";
+          });
+      });
+
+      // buat pesanan lagi
+      btnNewOrder.addEventListener("click", () => {
+        cart = [];
+        renderCartSummary();
+        renderMenuList();
+        fetchCurrentOrder();
+      });
+
+      // kategori & search
+      document.querySelectorAll(".category-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".category-pill")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderMenuList();
+        });
+      });
+      searchInput.addEventListener("input", () => renderMenuList());
+
+      // init menu
+      function initMenu() {
+        fetch(`${API_BASE}/menu.php`)
+          .then((res) => res.json())
+          .then((data) => {
+            menuList = (data || []).map((m) => {
+              const id = Number(m.id);
+              const price = Number(m.price);
+              const isActive =
+                m.is_active === 1 ||
+                m.is_active === "1" ||
+                m.is_active === true ||
+                m.is_active === "true";
+              return {
+                id: id,
+                name: m.name,
+                description: m.description || "",
+                category: m.category || "Lainnya",
+                price: price || 0,
+                is_active: isActive,
+                image_url: m.image_url || "",
+              };
+            });
+            renderMenuList();
+          })
+          .catch((err) => {
+            console.error(err);
+            menuListEl.innerHTML =
+              '<div class="text-center text-danger small py-4">Gagal memuat menu.</div>';
+          });
+      }
+
+      // ====== INIT ======
+      function init() {
+        loadCustomerUI(); // ambil setting UI dari settings.php
+        initTableInfo();
+        initMenu();
+        fetchCurrentOrder();
+        renderCartSummary();
+
+        const initialView =
+          getParam("view") === "history" ? "history" : "active";
+        switchView(initialView);
+
+        setInterval(fetchCurrentOrder, 5000);
+      }
+
+      init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pembayaran - Cafe Cihuy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --primary: #ff7b54;
+      --bg: #f5f5f8;
+    }
+    body {
+      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-bottom: 40px;
+    }
+    .navbar-brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 8px;
+    }
+    .card-main {
+      border-radius: 18px;
+      border: none;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    }
+    .method-card {
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .method-card.active {
+      border-color: var(--primary);
+      background: #fff7ed;
+    }
+    .qris-box {
+      border-radius: 16px;
+      background: #fff;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(148, 163, 184, .35);
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm sticky-top">
+  <div class="container-fluid px-3">
+    <div class="d-flex align-items-center">
+      <span class="navbar-brand-logo">C</span>
+      <span class="fw-semibold">Pembayaran - Cafe Cihuy</span>
+    </div>
+    <div class="text-end small">
+      <div id="nav-meja" class="fw-semibold text-primary">Meja</div>
+      <div id="nav-order-code" class="text-muted">Order: -</div>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-3">
+  <div id="alert-box" class="alert d-none" role="alert"></div>
+
+  <div class="card card-main">
+    <div class="card-body">
+      <h5 class="mb-2">Ringkasan Pembayaran</h5>
+      <p class="text-muted small mb-3">
+        Silakan pilih metode pembayaran. Untuk QRIS, scan QR lalu tekan
+        <strong>Selesai Bayar</strong> di halaman QRIS yang terbuka. Untuk E-Wallet, tekan
+        <strong>Selesai Bayar</strong> di bawah setelah transfer.
+      </p>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Subtotal</span>
+          <span id="sum-subtotal">Rp 0</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Pajak (10%)</span>
+          <span id="sum-tax">Rp 0</span>
+        </div>
+        <hr class="my-2" />
+        <div class="d-flex justify-content-between align-items-center">
+          <strong>Total Bayar</strong>
+          <span id="sum-total" class="fs-5 fw-bold text-primary">Rp 0</span>
+        </div>
+      </div>
+
+      <hr />
+
+      <h6 class="mb-2">Pilih Metode Pembayaran</h6>
+      <div class="d-flex flex-column gap-2 mb-3" id="method-section">
+        <div class="method-card active" data-method="qris" id="card-qris">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">QRIS</div>
+              <div class="small text-muted">Scan QR dengan aplikasi bank / e-wallet.</div>
+            </div>
+            <span class="badge text-bg-primary">Disarankan</span>
+          </div>
+        </div>
+        <div class="method-card" data-method="ewallet" id="card-ewallet">
+          <div class="fw-semibold">E-Wallet (Dummy)</div>
+          <div class="small text-muted">Simulasi pembayaran via GoPay / OVO / Dana.</div>
+        </div>
+      </div>
+
+      <!-- QRIS VIEW -->
+      <div id="view-qris" class="mb-3">
+        <p class="small text-muted mb-2">
+          Scan QR berikut. Halaman yang terbuka akan menampilkan jumlah tagihan dan tombol
+          <strong>Selesai Bayar</strong> untuk mengkonfirmasi pembayaran.
+        </p>
+        <div class="qris-box mb-2">
+          <div id="qris-code"></div>
+        </div>
+        <div class="small text-muted">
+          Setelah selesai bayar di aplikasi Anda, status akan berubah ketika kasir memproses pesanan.
+        </div>
+      </div>
+
+      <!-- EWALLET VIEW -->
+      <div id="view-ewallet" class="mb-3 d-none">
+        <p class="small text-muted mb-2">
+          Misal Anda membayar menggunakan GoPay / OVO / Dana. Setelah transfer ke rekening kasir
+          sesuai nominal di atas, tekan <strong>Selesai Bayar</strong> di bawah.
+        </p>
+      </div>
+
+      <!-- TOMBOL SETELAH BAYAR -->
+      <div class="d-grid gap-2 mt-3">
+        <!-- Tombol ini HANYA muncul untuk E-Wallet -->
+        <button id="btn-finish" class="btn btn-primary d-none">
+          Selesai Bayar (E-Wallet)
+        </button>
+
+        <!-- Tombol ini muncul ketika order sudah paid (QRIS atau E-Wallet) -->
+        <button id="btn-view-history" class="btn btn-outline-primary d-none">
+          Lihat Riwayat Pesanan
+        </button>
+        <button id="btn-new-order" class="btn btn-success d-none">
+          Buat Pesanan Baru
+        </button>
+
+        <button id="btn-back" class="btn btn-outline-secondary btn-sm">
+          Kembali ke Halaman Pesan
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+const API_BASE = 'api';
+
+function showAlert(msg, type = 'danger') {
+  const box = document.getElementById('alert-box');
+  box.textContent = msg;
+  box.className = 'alert alert-' + type;
+  box.classList.remove('d-none');
+}
+function hideAlert() {
+  const box = document.getElementById('alert-box');
+  box.classList.add('d-none');
+}
+function formatRupiah(n) {
+  return 'Rp ' + (n || 0).toLocaleString('id-ID');
+}
+function getParam(name) {
+  const url = new URL(window.location.href);
+  return url.searchParams.get(name);
+}
+
+const orderId = getParam('order_id');
+const token   = getParam('token') || 'no-token';
+
+// key localStorage untuk akses riwayat di device ini
+const HISTORY_KEY = 'qr_dine_hist_allowed_' + token;
+
+function allowHistoryForDevice(orderIdValue) {
+  const info = {
+    order_id: orderIdValue,
+    ts: Date.now()
+  };
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(info));
+  } catch (e) {
+    console.warn('Tidak bisa menyimpan history ke localStorage', e);
+  }
+}
+
+const navMejaEl      = document.getElementById('nav-meja');
+const navOrderCodeEl = document.getElementById('nav-order-code');
+const sumSubtotalEl  = document.getElementById('sum-subtotal');
+const sumTaxEl       = document.getElementById('sum-tax');
+const sumTotalEl     = document.getElementById('sum-total');
+const viewQris       = document.getElementById('view-qris');
+const viewEwallet    = document.getElementById('view-ewallet');
+const methodSection  = document.getElementById('method-section');
+
+const btnFinish      = document.getElementById('btn-finish');
+const btnBack        = document.getElementById('btn-back');
+const btnViewHistory = document.getElementById('btn-view-history');
+const btnNewOrder    = document.getElementById('btn-new-order');
+
+let currentOrder = null;
+let currentMethod = 'qris';
+
+if (!orderId) {
+  showAlert('Order ID tidak ditemukan di URL. Silakan kembali dan buat pesanan ulang.');
+}
+
+function setMethod(method) {
+  currentMethod = method;
+  document.getElementById('card-qris').classList.toggle('active', method === 'qris');
+  document.getElementById('card-ewallet').classList.toggle('active', method === 'ewallet');
+
+  if (method === 'qris') {
+    // QRIS: tampilkan QR, sembunyikan view ewallet, SEMBUNYIKAN tombol Selesai Bayar di payment.html
+    viewQris.classList.remove('d-none');
+    viewEwallet.classList.add('d-none');
+    btnFinish.classList.add('d-none');
+  } else {
+    // E-Wallet: tidak ada QR, tampilkan view ewallet & tombol Selesai Bayar
+    viewQris.classList.add('d-none');
+    viewEwallet.classList.remove('d-none');
+    btnFinish.classList.remove('d-none');
+  }
+}
+
+document.getElementById('card-qris').addEventListener('click', () => setMethod('qris'));
+document.getElementById('card-ewallet').addEventListener('click', () => setMethod('ewallet'));
+
+btnBack.addEventListener('click', () => {
+  window.location.href = 'customer.html?token=' + encodeURIComponent(token);
+});
+
+btnViewHistory.addEventListener('click', () => {
+  window.location.href =
+    'customer.html?token=' + encodeURIComponent(token) +
+    '&view=history';
+});
+
+btnNewOrder.addEventListener('click', () => {
+  window.location.href = 'customer.html?token=' + encodeURIComponent(token);
+});
+
+// Selesai bayar untuk E-Wallet saja
+btnFinish.addEventListener('click', () => {
+  if (!orderId) return;
+  hideAlert();
+  btnFinish.disabled = true;
+  btnFinish.textContent = 'Memproses...';
+
+  fetch(API_BASE + '/orders.php', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ action:'mark_paid', order_id: parseInt(orderId,10) })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (!data || !data.success) {
+        showAlert('Gagal mengkonfirmasi pembayaran. Coba lagi.');
+        return;
+      }
+      showAlert('Pembayaran berhasil dikonfirmasi.', 'success');
+      loadOrder();
+    })
+    .catch(err => {
+      console.error(err);
+      showAlert('Terjadi kesalahan saat mengkonfirmasi pembayaran.');
+    })
+    .finally(() => {
+      btnFinish.disabled = false;
+      btnFinish.textContent = 'Selesai Bayar (E-Wallet)';
+    });
+});
+
+function generateQris(order) {
+  const amount = order.total || (order.subtotal + order.tax);
+  const base   = window.location.origin + window.location.pathname.replace('payment.html', 'qris.html');
+  const url    = base
+    + '?order_id=' + encodeURIComponent(order.id)
+    + '&amount=' + encodeURIComponent(amount)
+    + '&token=' + encodeURIComponent(token);
+
+  const qrisEl = document.getElementById('qris-code');
+  qrisEl.innerHTML = '';
+
+  new QRCode(qrisEl, {
+    text: url,
+    width: 200,
+    height: 200
+  });
+}
+
+function applyPaidUI(order) {
+  if (!order.paid) {
+    // belum dibayar → tetap bisa pilih metode & QR / E-Wallet
+    methodSection.classList.remove('d-none');
+    if (currentMethod === 'qris') {
+      viewQris.classList.remove('d-none');
+      viewEwallet.classList.add('d-none');
+      btnFinish.classList.add('d-none');
+    } else {
+      viewQris.classList.add('d-none');
+      viewEwallet.classList.remove('d-none');
+      btnFinish.classList.remove('d-none');
+    }
+    btnViewHistory.classList.add('d-none');
+    btnNewOrder.classList.add('d-none');
+    return;
+  }
+
+  // SUDAH DIBAYAR
+  showAlert('Pesanan ini sudah dibayar. Anda bisa melihat riwayat atau membuat pesanan baru.', 'success');
+
+  // tandai device ini boleh akses riwayat (10 menit)
+  allowHistoryForDevice(order.id);
+
+  // sembunyikan pilih metode & QR / ewallet
+  methodSection.classList.add('d-none');
+  viewQris.classList.add('d-none');
+  viewEwallet.classList.add('d-none');
+  btnFinish.classList.add('d-none');
+
+  // tampilkan tombol riwayat & pesanan baru
+  btnViewHistory.classList.remove('d-none');
+  btnNewOrder.classList.remove('d-none');
+}
+
+function loadOrder() {
+  if (!orderId) return;
+  fetch(API_BASE + '/orders.php?mode=detail&id=' + encodeURIComponent(orderId))
+    .then(res => res.json())
+    .then(order => {
+      if (!order) {
+        showAlert('Order tidak ditemukan. Silakan kembali dan buat pesanan ulang.');
+        return;
+      }
+      currentOrder = order;
+
+      const mejaText = order.table_number ? ('Meja ' + order.table_number) : 'Meja';
+      navMejaEl.textContent      = mejaText;
+      navOrderCodeEl.textContent = 'Order: ' + (order.order_code || ('#' + order.id));
+
+      sumSubtotalEl.textContent = formatRupiah(order.subtotal);
+      sumTaxEl.textContent      = formatRupiah(order.tax);
+      sumTotalEl.textContent    = formatRupiah(order.total || (order.subtotal + order.tax));
+
+      generateQris(order);
+      applyPaidUI(order);
+    })
+    .catch(err => {
+      console.error(err);
+      showAlert('Gagal memuat data order. Coba refresh halaman.');
+    });
+}
+
+loadOrder();
+setMethod('qris');
+</script>
+</body>
+</html>

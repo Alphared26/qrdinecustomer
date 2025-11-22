@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cafe Cihuy - Kasir</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #f5f5f8;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      .navbar-brand-logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #ff7b54;
+        margin-right: 8px;
+      }
+      .card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(148, 163, 184, 0.25);
+      }
+      .card-header {
+        border-radius: 16px 16px 0 0 !important;
+      }
+      .menu-thumb {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+      .qr-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 4px;
+        display: inline-block;
+        background: #fff;
+      }
+      .badge-status {
+        font-size: 11px;
+        border-radius: 999px;
+        padding: 3px 10px;
+      }
+      .form-hint {
+        font-size: 12px;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav id="kasir-navbar" class="navbar navbar-expand-lg navbar-dark">
+      <div class="container-fluid px-3">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+          <span id="kasir-logo-text" class="navbar-brand-logo">C</span>
+          <span id="kasir-cafe-name">Dashboard Kasir - Cafe Cihuy</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+          <span class="navbar-text small me-2" id="login-info-text">
+            Login untuk mengelola.
+          </span>
+          <button id="btn-logout" class="btn btn-sm btn-outline-light">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid py-3">
+      <div id="alert-box" class="alert d-none" role="alert"></div>
+
+      <!-- LOGIN -->
+      <div id="login-section" class="row justify-content-center mt-4">
+        <div class="col-md-4 col-lg-3">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title mb-3 text-center">Login Kasir</h5>
+              <p class="small text-muted text-center mb-3">
+                Super admin default: <strong>admin / admin123</strong><br />
+                (bisa ditambah admin baru di tab Kustomisasi)
+              </p>
+              <form id="login-form">
+                <div class="mb-3">
+                  <label class="form-label">Username</label>
+                  <input
+                    type="text"
+                    id="login-username"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Password</label>
+                  <input
+                    type="password"
+                    id="login-password"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  Masuk
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div id="main-section" class="d-none mt-3">
+        <ul class="nav nav-pills mb-3">
+          <li class="nav-item">
+            <button
+              class="nav-link active"
+              data-bs-toggle="pill"
+              data-bs-target="#tab-dashboard"
+            >
+              Dashboard
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              data-bs-toggle="pill"
+              data-bs-target="#tab-orders"
+            >
+              Pesanan
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              data-bs-toggle="pill"
+              data-bs-target="#tab-menu"
+            >
+              Menu
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              data-bs-toggle="pill"
+              data-bs-target="#tab-tables"
+            >
+              Meja & QR
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              data-bs-toggle="pill"
+              data-bs-target="#tab-custom"
+            >
+              Kustomisasi
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- DASHBOARD -->
+          <div class="tab-pane fade show active" id="tab-dashboard">
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <div class="card text-bg-primary">
+                  <div class="card-body">
+                    <h6 class="card-title">Total Menu</h6>
+                    <p class="display-6 mb-0" id="stat-menu-count">0</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card text-bg-warning">
+                  <div class="card-body">
+                    <h6 class="card-title">Pesanan Aktif</h6>
+                    <p class="display-6 mb-0" id="stat-pending-count">0</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card text-bg-success">
+                  <div class="card-body">
+                    <h6 class="card-title">Jumlah Meja</h6>
+                    <p class="display-6 mb-0" id="stat-table-count">0</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <div>
+                  <h6 class="mb-0">Rekap Pesanan Hari Ini</h6>
+                  <small class="text-muted">
+                    Hanya pesanan yang sudah dibayar dan status
+                    <strong>Disajikan</strong>.
+                  </small>
+                </div>
+                <button id="btn-export-excel" class="btn btn-sm btn-success">
+                  Download Excel (CSV)
+                </button>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-sm table-striped mb-0 align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Waktu</th>
+                        <th>Meja</th>
+                        <th>Detail</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="daily-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer">
+                <strong>Total Keuntungan Harian: </strong>
+                <span id="daily-total">Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESANAN -->
+          <div class="tab-pane fade" id="tab-orders">
+            <div class="card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h6 class="mb-0">Daftar Pesanan</h6>
+                <button
+                  id="btn-reset-orders"
+                  class="btn btn-sm btn-outline-danger"
+                >
+                  Reset Semua Pesanan
+                </button>
+              </div>
+
+              <!-- TOOLBAR BULK ACTION -->
+              <div class="px-3 py-2 border-bottom small">
+                <div
+                  class="d-flex flex-wrap justify-content-between align-items-center gap-2"
+                >
+                  <span class="text-muted">
+                    Pilih beberapa pesanan untuk ubah status sekaligus (pesanan
+                    batal tidak bisa dipilih).
+                  </span>
+                  <div class="btn-group btn-group-sm">
+                    <button
+                      id="btn-orders-bulk-diproses"
+                      class="btn btn-outline-secondary"
+                    >
+                      Diproses
+                    </button>
+                    <button
+                      id="btn-orders-bulk-matang"
+                      class="btn btn-outline-secondary"
+                    >
+                      Matang
+                    </button>
+                    <button
+                      id="btn-orders-bulk-disajikan"
+                      class="btn btn-outline-secondary"
+                    >
+                      Disajikan
+                    </button>
+                    <button
+                      id="btn-orders-bulk-batal"
+                      class="btn btn-outline-danger"
+                    >
+                      Batalkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-sm table-striped mb-0 align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width: 28px">
+                          <input
+                            type="checkbox"
+                            id="orders-select-all"
+                            class="form-check-input"
+                          />
+                        </th>
+                        <th>ID</th>
+                        <th>Meja</th>
+                        <th>Kode</th>
+                        <th>Waktu</th>
+                        <th>Status</th>
+                        <th>Bayar</th>
+                        <th>Item</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="orders-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card-footer small text-muted">
+                Status <strong>Diproses / Matang / Disajikan</strong> hanya bisa
+                diubah jika pesanan sudah dibayar. Status
+                <strong>Batal</strong> bisa digunakan untuk membatalkan pesanan
+                pelanggan.
+              </div>
+            </div>
+          </div>
+
+          <!-- MENU -->
+          <div class="tab-pane fade" id="tab-menu">
+            <div class="row g-3">
+              <div class="col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <h6 id="menu-form-title" class="card-title mb-3">
+                      Tambah Menu
+                    </h6>
+                    <form id="menu-form">
+                      <input type="hidden" id="menu-id" />
+
+                      <div class="mb-3">
+                        <label class="form-label">Nama Menu</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="menu-name"
+                          required
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea
+                          class="form-control"
+                          id="menu-desc"
+                          rows="2"
+                        ></textarea>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select
+                          class="form-select form-select-sm mb-2"
+                          id="menu-category"
+                        >
+                          <option value="Makanan">Makanan</option>
+                          <option value="Snack">Snack</option>
+                          <option value="Minuman">Minuman</option>
+                          <option value="Dessert">Dessert</option>
+                          <option value="Lainnya">Lainnya</option>
+                          <option value="__custom">+ Kategori lain...</option>
+                        </select>
+                        <input
+                          type="text"
+                          id="menu-category-custom"
+                          class="form-control form-control-sm d-none"
+                          placeholder="Nama kategori custom (misal: Spesial)"
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Harga (Rp)</label>
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="menu-price"
+                          required
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Gambar Menu</label>
+                        <input
+                          type="file"
+                          class="form-control"
+                          id="menu-image"
+                          accept="image/*"
+                        />
+                        <small class="text-muted form-hint">
+                          Biarkan kosong jika tidak ingin mengubah gambar.
+                        </small>
+                        <div class="mt-2">
+                          <img
+                            id="menu-image-preview"
+                            class="menu-thumb d-none"
+                            alt="Preview"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="form-check mb-3">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="menu-active"
+                          checked
+                        />
+                        <label class="form-check-label" for="menu-active"
+                          >Aktif</label
+                        >
+                      </div>
+
+                      <button class="btn btn-primary w-100" type="submit">
+                        Simpan
+                      </button>
+                      <button
+                        class="btn btn-secondary w-100 mt-2"
+                        type="button"
+                        id="menu-reset"
+                      >
+                        Reset
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-8">
+                <div class="card">
+                  <div class="card-body">
+                    <div
+                      class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2"
+                    >
+                      <h6 class="mb-0">Daftar Menu</h6>
+                      <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input
+                          type="search"
+                          id="menu-search"
+                          class="form-control form-control-sm"
+                          style="max-width: 200px"
+                          placeholder="Cari menu..."
+                        />
+                        <button
+                          id="btn-menu-activate-selected"
+                          class="btn btn-sm btn-outline-success"
+                        >
+                          Aktifkan terpilih
+                        </button>
+                        <button
+                          id="btn-menu-deactivate-selected"
+                          class="btn btn-sm btn-outline-warning"
+                        >
+                          Nonaktifkan terpilih
+                        </button>
+                        <button
+                          id="btn-menu-delete-selected"
+                          class="btn btn-sm btn-outline-danger"
+                        >
+                          Hapus terpilih
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- TABEL MENU AKTIF -->
+                    <h6 class="mt-2 mb-1">Menu Aktif</h6>
+                    <div class="table-responsive mb-4">
+                      <table
+                        class="table table-sm table-striped align-middle mb-0"
+                      >
+                        <thead class="table-light">
+                          <tr>
+                            <th style="width: 28px">
+                              <input
+                                type="checkbox"
+                                id="menu-select-all-active"
+                                class="form-check-input"
+                              />
+                            </th>
+                            <th>ID</th>
+                            <th>Gambar</th>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="menu-table-active"></tbody>
+                      </table>
+                    </div>
+
+                    <!-- TABEL MENU NON-AKTIF -->
+                    <h6 class="mt-4 mb-1 text-danger">Menu Non-Aktif</h6>
+                    <div class="table-responsive">
+                      <table
+                        class="table table-sm table-striped align-middle mb-0"
+                      >
+                        <thead class="table-light">
+                          <tr>
+                            <th style="width: 28px">
+                              <input
+                                type="checkbox"
+                                id="menu-select-all-inactive"
+                                class="form-check-input"
+                              />
+                            </th>
+                            <th>ID</th>
+                            <th>Gambar</th>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="menu-table-inactive"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MEJA & QR -->
+          <div class="tab-pane fade" id="tab-tables">
+            <div class="row g-3">
+              <div class="col-lg-4">
+                <div class="card">
+                  <div class="card-body">
+                    <h6 class="card-title mb-3">Pengaturan Meja</h6>
+                    <form id="table-form">
+                      <div class="mb-3">
+                        <label class="form-label">Nomor Meja</label>
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="table-number"
+                          required
+                        />
+                      </div>
+                      <button class="btn btn-primary w-100" type="submit">
+                        Tambah Meja
+                      </button>
+                    </form>
+                    <hr />
+                    <h6>Tambah Banyak Meja</h6>
+                    <div class="mb-3">
+                      <label class="form-label">Jumlah Meja</label>
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="table-bulk-count"
+                        min="1"
+                      />
+                    </div>
+                    <button
+                      class="btn btn-outline-primary w-100"
+                      type="button"
+                      id="table-bulk-btn"
+                    >
+                      Generate Banyak Meja
+                    </button>
+                    <small class="text-muted d-block mt-1 form-hint">
+                      Nomor meja dibuat berurutan setelah nomor terbesar yang
+                      ada.
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-8">
+                <div class="card">
+                  <div class="card-body">
+                    <div
+                      class="d-flex justify-content-between align-items-center mb-2"
+                    >
+                      <h6 class="card-title mb-0">Daftar Meja & QR</h6>
+                      <button
+                        id="btn-reset-tables"
+                        class="btn btn-sm btn-outline-danger"
+                      >
+                        Hapus Semua Meja
+                      </button>
+                    </div>
+                    <div class="table-responsive">
+                      <table
+                        class="table table-sm table-striped align-middle mb-0"
+                      >
+                        <thead class="table-light">
+                          <tr>
+                            <th>ID</th>
+                            <th>Nomor</th>
+                            <th>Token</th>
+                            <th>QR</th>
+                            <th>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="table-table-body"></tbody>
+                      </table>
+                    </div>
+                    <p class="small text-muted mb-0 form-hint">
+                      QR berisi link ke <code>customer.html?token=...</code>.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KUSTOMISASI -->
+          <div class="tab-pane fade" id="tab-custom">
+            <div class="row g-3">
+              <!-- CUSTOMER UI -->
+              <div class="col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h6 class="mb-0">Kustomisasi Tampilan Customer</h6>
+                  </div>
+                  <div class="card-body">
+                    <form id="customer-ui-form">
+                      <div class="mb-3">
+                        <label class="form-label">Nama Cafe (Customer)</label>
+                        <input
+                          type="text"
+                          id="cust-cafe-name"
+                          class="form-control"
+                          placeholder="Contoh: Cafe Cihuy"
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Logo Cafe (Customer)</label>
+                        <input
+                          type="file"
+                          id="cust-logo"
+                          class="form-control"
+                          accept="image/*"
+                        />
+                        <div class="form-hint">
+                          Untuk hasil bagus, gunakan logo bentuk kotak, misal
+                          128x128 px.
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Banner Promo</label>
+                        <input
+                          type="file"
+                          id="cust-banner"
+                          class="form-control"
+                          accept="image/*"
+                        />
+                        <div class="form-hint">
+                          Disarankan ukuran sekitar
+                          <strong>1200 x 400 px</strong> (rasio 3:1).
+                        </div>
+                        <div class="form-check mt-1">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="cust-banner-enabled"
+                          />
+                          <label
+                            class="form-check-label"
+                            for="cust-banner-enabled"
+                          >
+                            Tampilkan banner di bagian atas menu.
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label"
+                          >Warna Background Customer</label
+                        >
+                        <input
+                          type="color"
+                          id="cust-bg-color"
+                          class="form-control form-control-color"
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label"
+                          >Gambar Background Customer (opsional)</label
+                        >
+                        <input
+                          type="file"
+                          id="cust-bg-image"
+                          class="form-control"
+                          accept="image/*"
+                        />
+                        <div class="form-hint">
+                          Jika diisi, background bisa bergambar (misal tekstur
+                          kayu, pattern).
+                        </div>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Warna Navbar Customer</label>
+                        <input
+                          type="color"
+                          id="cust-navbar-color"
+                          class="form-control form-control-color"
+                        />
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Link Instagram</label>
+                        <input
+                          type="url"
+                          id="cust-instagram"
+                          class="form-control"
+                          placeholder="https://instagram.com/..."
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Link TikTok</label>
+                        <input
+                          type="url"
+                          id="cust-tiktok"
+                          class="form-control"
+                          placeholder="https://www.tiktok.com/@..."
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Link Facebook</label>
+                        <input
+                          type="url"
+                          id="cust-facebook"
+                          class="form-control"
+                          placeholder="https://facebook.com/..."
+                        />
+                      </div>
+
+                      <button type="submit" class="btn btn-primary w-100">
+                        Simpan Tampilan Customer
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KASIR UI + ADMIN -->
+              <div class="col-lg-6">
+                <div class="card mb-3">
+                  <div class="card-header">
+                    <h6 class="mb-0">Kustomisasi Tampilan Kasir</h6>
+                  </div>
+                  <div class="card-body">
+                    <form id="kasir-ui-form">
+                      <div class="mb-3">
+                        <label class="form-label">Nama Cafe (Kasir)</label>
+                        <input
+                          type="text"
+                          id="kasir-cafe-name-input"
+                          class="form-control"
+                          placeholder="Contoh: Cafe Cihuy"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Warna Navbar Kasir</label>
+                        <input
+                          type="color"
+                          id="kasir-navbar-color-input"
+                          class="form-control form-control-color"
+                        />
+                      </div>
+                      <button type="submit" class="btn btn-primary w-100">
+                        Simpan Tampilan Kasir
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <h6 class="mb-0">Manajemen Admin Kasir</h6>
+                  </div>
+                  <div class="card-body">
+                    <p class="small text-muted">
+                      <strong>Super admin default:</strong>
+                      <code>admin / admin123</code><br />
+                      Untuk menambah admin baru, wajib memasukkan username &
+                      password super admin.
+                    </p>
+                    <form id="add-admin-form">
+                      <div class="mb-2">
+                        <label class="form-label">Username Super Admin</label>
+                        <input
+                          type="text"
+                          id="admin-super-username"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Password Super Admin</label>
+                        <input
+                          type="password"
+                          id="admin-super-password"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+
+                      <div class="mb-2">
+                        <label class="form-label">Username Admin Baru</label>
+                        <input
+                          type="text"
+                          id="admin-new-username"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Password Admin Baru</label>
+                        <input
+                          type="password"
+                          id="admin-new-password"
+                          class="form-control"
+                          required
+                        />
+                      </div>
+
+                      <button type="submit" class="btn btn-success w-100">
+                        Tambah Admin Baru
+                      </button>
+                    </form>
+
+                    <hr />
+                    <button
+                      id="btn-reload-admin-list"
+                      class="btn btn-link btn-sm p-0 mb-2"
+                    >
+                      Tampilkan daftar admin (tanpa password)
+                    </button>
+                    <ul id="admin-list" class="small mb-0"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+      const API_BASE = "api";
+      const STORAGE_LOGIN = "qr_dine_admin_logged_in";
+      const STORAGE_LOGIN_USER = "qr_dine_admin_username";
+      const STORAGE_LOGIN_SUPER = "qr_dine_admin_is_super";
+
+      let uiSettings = {
+        customer: {},
+        kasir: {},
+      };
+
+      function showAlert(msg, type = "success") {
+        const box = document.getElementById("alert-box");
+        box.textContent = msg;
+        box.className = "alert alert-" + type;
+        box.classList.remove("d-none");
+        setTimeout(() => box.classList.add("d-none"), 3500);
+      }
+      function formatRupiah(n) {
+        return "Rp " + (n || 0).toLocaleString("id-ID");
+      }
+      function isToday(dateStr) {
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return false;
+        const now = new Date();
+        return (
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate()
+        );
+      }
+
+      function readFileAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+      }
+
+      // LOGIN
+      const loginSection = document.getElementById("login-section");
+      const mainSection = document.getElementById("main-section");
+      const loginInfoText = document.getElementById("login-info-text");
+
+      function applyKasirUI() {
+        const navbar = document.getElementById("kasir-navbar");
+        const logoTextEl = document.getElementById("kasir-logo-text");
+        const cafeNameEl = document.getElementById("kasir-cafe-name");
+
+        const ui = uiSettings.kasir || {};
+        const cafeName = ui.cafe_name || "Cafe Cihuy";
+        const navbarColor = ui.navbar_color || "#ff7b54";
+
+        navbar.style.backgroundColor = navbarColor;
+        cafeNameEl.textContent = "Dashboard Kasir - " + cafeName;
+        const initial = cafeName.trim()
+          ? cafeName.trim().charAt(0).toUpperCase()
+          : "C";
+        logoTextEl.textContent = initial;
+      }
+
+      async function loadSettings() {
+        try {
+          const res = await fetch(`${API_BASE}/settings.php?mode=get_ui`);
+          if (!res.ok) return;
+          const data = await res.json();
+          uiSettings.customer = data.customer || {};
+          uiSettings.kasir = data.kasir || {};
+          applyKasirUI();
+          fillCustomizationForm();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function checkLogin() {
+        const logged = localStorage.getItem(STORAGE_LOGIN) === "1";
+        const username = localStorage.getItem(STORAGE_LOGIN_USER) || "";
+        const isSuper = localStorage.getItem(STORAGE_LOGIN_SUPER) === "1";
+
+        if (logged) {
+          loginSection.classList.add("d-none");
+          mainSection.classList.remove("d-none");
+          loginInfoText.textContent =
+            "Login sebagai " + username + (isSuper ? " (Super Admin)" : "");
+          renderAll();
+          loadSettings();
+        } else {
+          loginSection.classList.remove("d-none");
+          mainSection.classList.add("d-none");
+          loginInfoText.textContent = "Login untuk mengelola.";
+        }
+      }
+
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const u = document.getElementById("login-username").value.trim();
+          const p = document.getElementById("login-password").value.trim();
+          if (!u || !p) return;
+
+          try {
+            const res = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "login",
+                username: u,
+                password: p,
+              }),
+            });
+            const data = await res.json();
+            if (!data.success) {
+              showAlert(data.error || "Login gagal", "danger");
+              return;
+            }
+            localStorage.setItem(STORAGE_LOGIN, "1");
+            localStorage.setItem(STORAGE_LOGIN_USER, data.username);
+            localStorage.setItem(
+              STORAGE_LOGIN_SUPER,
+              data.is_super ? "1" : "0"
+            );
+            showAlert("Login berhasil");
+            checkLogin();
+          } catch (err) {
+            console.error(err);
+            showAlert("Terjadi kesalahan saat login", "danger");
+          }
+        });
+
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_LOGIN);
+        localStorage.removeItem(STORAGE_LOGIN_USER);
+        localStorage.removeItem(STORAGE_LOGIN_SUPER);
+        showAlert("Berhasil logout");
+        checkLogin();
+      });
+
+      // STATE DATA
+      let menuCache = [];
+      let tableCache = [];
+      let ordersCache = [];
+      let menuSearchTerm = "";
+      let selectedMenuIds = new Set();
+      let selectedOrderIds = new Set();
+
+      // DASHBOARD & REKAP
+      async function renderDashboard() {
+        document.getElementById("stat-menu-count").textContent =
+          menuCache.length;
+        document.getElementById("stat-table-count").textContent =
+          tableCache.length;
+        const pendingCount = ordersCache.filter(
+          (o) => o.status !== "disajikan" && o.status !== "batal"
+        ).length;
+        document.getElementById("stat-pending-count").textContent =
+          pendingCount;
+
+        const tbody = document.getElementById("daily-table-body");
+        const totalSpan = document.getElementById("daily-total");
+        tbody.innerHTML = "";
+        let total = 0;
+
+        const todayOrders = ordersCache.filter(
+          (o) => isToday(o.created_at) && o.paid && o.status === "disajikan"
+        );
+        todayOrders.sort(
+          (a, b) => new Date(a.created_at) - new Date(b.created_at)
+        );
+
+        todayOrders.forEach((o) => {
+          const tr = document.createElement("tr");
+          const tname = o.table_number ? "Meja " + o.table_number : "Meja";
+          const timeStr = o.created_at
+            ? new Date(o.created_at).toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "-";
+          const sum = o.total || o.subtotal + o.tax;
+          total += sum;
+          const itemsHtml = (o.items || [])
+            .map(
+              (i) => `${i.name} x${i.qty} (${formatRupiah(i.price * i.qty)})`
+            )
+            .join("<br>");
+          tr.innerHTML = `
+      <td>${timeStr}</td>
+      <td>${tname}</td>
+      <td><small>${itemsHtml}</small></td>
+      <td>${formatRupiah(sum)}</td>
+    `;
+          tbody.appendChild(tr);
+        });
+
+        if (todayOrders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted small">Belum ada pesanan selesai hari ini.</td></tr>`;
+        }
+
+        totalSpan.textContent = formatRupiah(total);
+      }
+
+      document
+        .getElementById("btn-export-excel")
+        .addEventListener("click", () => {
+          const todayOrders = ordersCache.filter(
+            (o) => isToday(o.created_at) && o.paid && o.status === "disajikan"
+          );
+
+          if (todayOrders.length === 0) {
+            showAlert("Belum ada data untuk di-export hari ini.", "warning");
+            return;
+          }
+
+          let csv = "Waktu,Meja,Detail,Total\n";
+
+          todayOrders.forEach((o) => {
+            const timeStr = o.created_at
+              ? new Date(o.created_at).toLocaleString("id-ID")
+              : "";
+
+            const tname = o.table_number ? "Meja " + o.table_number : "Meja";
+
+            const itemsText = (o.items || [])
+              .map((i) => `${i.name} x${i.qty} (${i.price})`)
+              .join(" | ")
+              .replace(/"/g, '""');
+
+            const sum = o.total || o.subtotal + o.tax;
+
+            csv += `"${timeStr}","${tname}","${itemsText}",${sum}\n`;
+          });
+
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download =
+            "rekap_cafe_cihuy_" +
+            new Date().toISOString().slice(0, 10) +
+            ".csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+
+      // MENU
+      const menuImageInput = document.getElementById("menu-image");
+      const menuImagePreview = document.getElementById("menu-image-preview");
+
+      async function loadMenu() {
+        const res = await fetch(`${API_BASE}/menu.php?include_inactive=1`);
+        menuCache = await res.json();
+        renderMenuTable();
+        renderDashboard();
+      }
+
+      function updateSelectAllState(selectAllEl, menus) {
+        if (!selectAllEl) return;
+        if (menus.length === 0) {
+          selectAllEl.checked = false;
+          selectAllEl.indeterminate = false;
+          return;
+        }
+        let selected = menus.filter((m) => selectedMenuIds.has(m.id)).length;
+        if (selected === 0) {
+          selectAllEl.checked = false;
+          selectAllEl.indeterminate = false;
+        } else if (selected === menus.length) {
+          selectAllEl.checked = true;
+          selectAllEl.indeterminate = false;
+        } else {
+          selectAllEl.checked = false;
+          selectAllEl.indeterminate = true;
+        }
+      }
+
+      function toggleSelectAll(checked, menus) {
+        menus.forEach((m) => {
+          if (checked) selectedMenuIds.add(m.id);
+          else selectedMenuIds.delete(m.id);
+        });
+        renderMenuTable();
+      }
+
+      function renderMenuTable() {
+        const bodyActive = document.getElementById("menu-table-active");
+        const bodyInactive = document.getElementById("menu-table-inactive");
+        const selectAllActive = document.getElementById(
+          "menu-select-all-active"
+        );
+        const selectAllInactive = document.getElementById(
+          "menu-select-all-inactive"
+        );
+
+        bodyActive.innerHTML = "";
+        bodyInactive.innerHTML = "";
+
+        const term = (menuSearchTerm || "").toLowerCase();
+
+        const filtered = menuCache.filter((m) => {
+          if (!term) return true;
+          return (
+            (m.name || "").toLowerCase().includes(term) ||
+            (m.description || "").toLowerCase().includes(term) ||
+            (m.category || "").toLowerCase().includes(term)
+          );
+        });
+
+        const activeMenus = filtered.filter((m) => m.is_active == 1);
+        const inactiveMenus = filtered.filter((m) => m.is_active == 0);
+
+        activeMenus.forEach((item) => {
+          const tr = document.createElement("tr");
+          const checked = selectedMenuIds.has(item.id) ? "checked" : "";
+          tr.innerHTML = `
+      <td>
+        <input type="checkbox"
+          class="form-check-input menu-select"
+          data-id="${item.id}"
+          onchange="toggleMenuSelection(${item.id}, this.checked)"
+          ${checked}
+        />
+      </td>
+      <td>${item.id}</td>
+      <td>${
+        item.image_url
+          ? `<img src="${item.image_url}" class="menu-thumb">`
+          : "-"
+      }</td>
+      <td>${item.name}</td>
+      <td>${item.category || "Lainnya"}</td>
+      <td>${formatRupiah(item.price)}</td>
+      <td><span class="badge bg-success">Aktif</span></td>
+      <td>
+        <button class="btn btn-sm btn-warning me-1" onclick="editMenu(${
+          item.id
+        })">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMenu(${
+          item.id
+        })">Hapus</button>
+      </td>
+    `;
+          bodyActive.appendChild(tr);
+        });
+
+        inactiveMenus.forEach((item) => {
+          const tr = document.createElement("tr");
+          const checked = selectedMenuIds.has(item.id) ? "checked" : "";
+          tr.innerHTML = `
+      <td>
+        <input type="checkbox"
+          class="form-check-input menu-select"
+          data-id="${item.id}"
+          onchange="toggleMenuSelection(${item.id}, this.checked)"
+          ${checked}
+        />
+      </td>
+      <td>${item.id}</td>
+      <td>${
+        item.image_url
+          ? `<img src="${item.image_url}" class="menu-thumb">`
+          : "-"
+      }</td>
+      <td class="text-muted">${item.name}</td>
+      <td class="text-muted">${item.category || "Lainnya"}</td>
+      <td class="text-muted">${formatRupiah(item.price)}</td>
+      <td><span class="badge bg-secondary">Nonaktif</span></td>
+      <td>
+        <button class="btn btn-sm btn-warning me-1" onclick="editMenu(${
+          item.id
+        })">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMenu(${
+          item.id
+        })">Hapus</button>
+      </td>
+    `;
+          bodyInactive.appendChild(tr);
+        });
+
+        if (activeMenus.length === 0) {
+          bodyActive.innerHTML = `<tr><td colspan="8" class="text-center text-muted small">Belum ada menu aktif.</td></tr>`;
+        }
+        if (inactiveMenus.length === 0) {
+          bodyInactive.innerHTML = `<tr><td colspan="8" class="text-center text-muted small">Belum ada menu non-aktif.</td></tr>`;
+        }
+
+        updateSelectAllState(selectAllActive, activeMenus);
+        updateSelectAllState(selectAllInactive, inactiveMenus);
+
+        if (selectAllActive) {
+          selectAllActive.onchange = (e) =>
+            toggleSelectAll(e.target.checked, activeMenus);
+        }
+        if (selectAllInactive) {
+          selectAllInactive.onchange = (e) =>
+            toggleSelectAll(e.target.checked, inactiveMenus);
+        }
+      }
+
+      window.toggleMenuSelection = function (id, checked) {
+        if (checked) selectedMenuIds.add(id);
+        else selectedMenuIds.delete(id);
+      };
+
+      window.editMenu = function (id) {
+        const item = menuCache.find((m) => m.id == id);
+        if (!item) return;
+        document.getElementById("menu-id").value = item.id;
+        document.getElementById("menu-name").value = item.name;
+        document.getElementById("menu-desc").value = item.description || "";
+        document.getElementById("menu-price").value = item.price;
+        document.getElementById("menu-active").checked = !!item.is_active;
+
+        const catSelect = document.getElementById("menu-category");
+        const customInput = document.getElementById("menu-category-custom");
+        const baseCats = ["Makanan", "Snack", "Minuman", "Dessert", "Lainnya"];
+        if (baseCats.includes(item.category)) {
+          catSelect.value = item.category;
+          customInput.classList.add("d-none");
+          customInput.value = "";
+        } else {
+          catSelect.value = "__custom";
+          customInput.classList.remove("d-none");
+          customInput.value = item.category || "";
+        }
+
+        document.getElementById("menu-form-title").textContent = "Edit Menu";
+        if (item.image_url) {
+          menuImagePreview.src = item.image_url;
+          menuImagePreview.classList.remove("d-none");
+        } else {
+          menuImagePreview.src = "";
+          menuImagePreview.classList.add("d-none");
+        }
+        menuImageInput.value = "";
+      };
+
+      window.deleteMenu = async function (id) {
+        if (!confirm("Hapus menu ini?")) return;
+        const res = await fetch(`${API_BASE}/menu.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: id }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert("Gagal hapus menu: " + (data.error || ""), "danger");
+          return;
+        }
+        selectedMenuIds.delete(id);
+        showAlert("Menu terhapus");
+        loadMenu();
+        renderDashboard();
+      };
+
+      document
+        .getElementById("menu-category")
+        .addEventListener("change", (e) => {
+          const customInput = document.getElementById("menu-category-custom");
+          if (e.target.value === "__custom") {
+            customInput.classList.remove("d-none");
+          } else {
+            customInput.classList.add("d-none");
+            customInput.value = "";
+          }
+        });
+
+      document
+        .getElementById("menu-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const idField = document.getElementById("menu-id");
+          const name = document.getElementById("menu-name").value.trim();
+          const desc = document.getElementById("menu-desc").value.trim();
+          const price = parseInt(
+            document.getElementById("menu-price").value || "0",
+            10
+          );
+          const active = document.getElementById("menu-active").checked;
+
+          if (!name || price <= 0) {
+            showAlert("Nama dan harga harus diisi dengan benar.", "warning");
+            return;
+          }
+
+          const catSelect = document.getElementById("menu-category");
+          const customInput = document.getElementById("menu-category-custom");
+          let category = catSelect.value;
+          if (category === "__custom") {
+            category = customInput.value.trim() || "Lainnya";
+          }
+
+          let existingImage = null;
+          if (idField.value) {
+            const ex = menuCache.find((m) => m.id == idField.value);
+            if (ex && ex.image_url) existingImage = ex.image_url;
+          }
+          let newImage = existingImage;
+          if (menuImageInput.files[0]) {
+            try {
+              newImage = await readFileAsDataURL(menuImageInput.files[0]);
+            } catch (e) {
+              console.error(e);
+              showAlert("Gagal membaca gambar", "danger");
+            }
+          }
+
+          const payload = {
+            action: idField.value ? "update" : "create",
+            id: idField.value ? parseInt(idField.value, 10) : undefined,
+            name: name,
+            description: desc,
+            category: category,
+            price: price,
+            is_active: active ? 1 : 0,
+            image_url: newImage || "",
+          };
+
+          const res = await fetch(`${API_BASE}/menu.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!data.success && !data.id) {
+            showAlert("Gagal simpan menu: " + (data.error || ""), "danger");
+            return;
+          }
+          showAlert(idField.value ? "Menu diupdate" : "Menu ditambahkan");
+          document.getElementById("menu-form").reset();
+          idField.value = "";
+          document.getElementById("menu-form-title").textContent =
+            "Tambah Menu";
+          menuImagePreview.src = "";
+          menuImagePreview.classList.add("d-none");
+          document.getElementById("menu-category").value = "Makanan";
+          document
+            .getElementById("menu-category-custom")
+            .classList.add("d-none");
+          document.getElementById("menu-category-custom").value = "";
+          loadMenu();
+          renderDashboard();
+        });
+
+      document.getElementById("menu-reset").addEventListener("click", () => {
+        document.getElementById("menu-form").reset();
+        document.getElementById("menu-id").value = "";
+        document.getElementById("menu-form-title").textContent = "Tambah Menu";
+        menuImagePreview.src = "";
+        menuImagePreview.classList.add("d-none");
+        document.getElementById("menu-category").value = "Makanan";
+        document.getElementById("menu-category-custom").classList.add("d-none");
+        document.getElementById("menu-category-custom").value = "";
+      });
+
+      document.getElementById("menu-search").addEventListener("input", (e) => {
+        menuSearchTerm = e.target.value;
+        renderMenuTable();
+      });
+
+      // bulk actions menu
+      async function bulkSetActive(isActive) {
+        if (selectedMenuIds.size === 0) {
+          showAlert("Tidak ada menu yang dipilih.", "warning");
+          return;
+        }
+        const ids = Array.from(selectedMenuIds);
+        const res = await fetch(`${API_BASE}/menu.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "bulk_set_active",
+            ids: ids,
+            is_active: isActive ? 1 : 0,
+          }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert(
+            "Gagal mengubah status menu: " + (data.error || ""),
+            "danger"
+          );
+          return;
+        }
+        showAlert("Status menu terpilih diperbarui");
+        loadMenu();
+      }
+
+      async function bulkDeleteMenu() {
+        if (selectedMenuIds.size === 0) {
+          showAlert("Tidak ada menu yang dipilih.", "warning");
+          return;
+        }
+        if (!confirm("Hapus semua menu terpilih?")) return;
+        const ids = Array.from(selectedMenuIds);
+        const res = await fetch(`${API_BASE}/menu.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "bulk_delete", ids: ids }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert(
+            "Gagal hapus menu terpilih: " + (data.error || ""),
+            "danger"
+          );
+          return;
+        }
+        selectedMenuIds.clear();
+        showAlert("Menu terpilih terhapus");
+        loadMenu();
+      }
+
+      document
+        .getElementById("btn-menu-activate-selected")
+        .addEventListener("click", () => bulkSetActive(true));
+      document
+        .getElementById("btn-menu-deactivate-selected")
+        .addEventListener("click", () => bulkSetActive(false));
+      document
+        .getElementById("btn-menu-delete-selected")
+        .addEventListener("click", () => bulkDeleteMenu());
+
+      // TABLES
+      const tableTableBody = document.getElementById("table-table-body");
+
+      async function loadTables() {
+        const res = await fetch(`${API_BASE}/tables.php`);
+        tableCache = await res.json();
+        renderTables();
+        renderDashboard();
+      }
+
+      function renderTables() {
+        tableTableBody.innerHTML = "";
+        tableCache.forEach((t) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+      <td>${t.id}</td>
+      <td>${t.number}</td>
+      <td><small>${t.token}</small></td>
+      <td><div class="qr-box"><div id="qr-${t.id}"></div></div></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteTable(${t.id})">Hapus</button></td>
+    `;
+          tableTableBody.appendChild(tr);
+          const base =
+            window.location.origin +
+            window.location.pathname.replace("kasir.html", "customer.html");
+          const url = `${base}?token=${encodeURIComponent(t.token)}`;
+          const qrDiv = document.getElementById("qr-" + t.id);
+          qrDiv.innerHTML = "";
+          new QRCode(qrDiv, { text: url, width: 80, height: 80 });
+        });
+
+        if (tableCache.length === 0) {
+          tableTableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted small">Belum ada meja.</td></tr>`;
+        }
+      }
+
+      document
+        .getElementById("table-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const no = parseInt(
+            document.getElementById("table-number").value || "0",
+            10
+          );
+          if (no <= 0) {
+            showAlert("Nomor meja tidak valid", "warning");
+            return;
+          }
+          const res = await fetch(`${API_BASE}/tables.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "add_single", number: no }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            showAlert("Gagal tambah meja: " + (data.error || ""), "danger");
+            return;
+          }
+          document.getElementById("table-form").reset();
+          showAlert("Meja ditambahkan");
+          loadTables();
+        });
+
+      document
+        .getElementById("table-bulk-btn")
+        .addEventListener("click", async () => {
+          const count = parseInt(
+            document.getElementById("table-bulk-count").value || "0",
+            10
+          );
+          if (count <= 0) {
+            showAlert("Jumlah meja harus > 0", "warning");
+            return;
+          }
+          const res = await fetch(`${API_BASE}/tables.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "add_bulk", count: count }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            showAlert(
+              "Gagal tambah banyak meja: " + (data.error || ""),
+              "danger"
+            );
+            return;
+          }
+          document.getElementById("table-bulk-count").value = "";
+          showAlert(`Berhasil menambahkan ${count} meja`);
+          loadTables();
+        });
+
+      window.deleteTable = async function (id) {
+        if (!confirm("Hapus meja ini?")) return;
+        const res = await fetch(`${API_BASE}/tables.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: id }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert("Gagal hapus meja: " + (data.error || ""), "danger");
+          return;
+        }
+        showAlert("Meja terhapus");
+        loadTables();
+      };
+
+      // hapus semua meja
+      document
+        .getElementById("btn-reset-tables")
+        .addEventListener("click", async () => {
+          const u = prompt("Masukkan username admin untuk hapus semua meja:");
+          const p = prompt("Masukkan password admin:");
+          if (!u || !p) {
+            showAlert("Username/password wajib diisi.", "danger");
+            return;
+          }
+          // cek ke settings login
+          try {
+            const resLogin = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "login",
+                username: u,
+                password: p,
+              }),
+            });
+            const dataLogin = await resLogin.json();
+            if (!dataLogin.success) {
+              showAlert(
+                "Kredensial admin salah. Tidak bisa hapus semua meja.",
+                "danger"
+              );
+              return;
+            }
+          } catch (e) {
+            showAlert("Gagal verifikasi admin.", "danger");
+            return;
+          }
+
+          if (
+            !confirm(
+              "Yakin ingin menghapus SEMUA meja? QR yang lama tidak akan bisa dipakai lagi."
+            )
+          )
+            return;
+
+          const res = await fetch(`${API_BASE}/tables.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "reset_all" }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            showAlert(
+              "Gagal hapus semua meja: " + (data.error || ""),
+              "danger"
+            );
+            return;
+          }
+          showAlert("Semua meja terhapus.");
+          loadTables();
+        });
+
+      // ORDERS
+      const ordersTableBody = document.getElementById("orders-table-body");
+
+      async function loadOrders() {
+        const res = await fetch(`${API_BASE}/orders.php?mode=list_all`);
+        ordersCache = await res.json();
+        renderOrders();
+        renderDashboard();
+      }
+
+      function renderOrders() {
+        ordersTableBody.innerHTML = "";
+        if (ordersCache.length === 0) {
+          ordersTableBody.innerHTML = `<tr><td colspan="9" class="text-center text-muted small">Belum ada pesanan.</td></tr>`;
+          return;
+        }
+        const selectAllEl = document.getElementById("orders-select-all");
+
+        let visibleIds = [];
+
+        ordersCache.forEach((o) => {
+          const tname = o.table_number ? "Meja " + o.table_number : "Meja";
+          const timeStr = o.created_at
+            ? new Date(o.created_at).toLocaleString("id-ID")
+            : "-";
+
+          let statusBadge = "";
+          if (!o.paid) {
+            statusBadge =
+              '<span class="badge-status bg-secondary text-white">Belum Bayar</span>';
+          } else {
+            if (o.status === "pending_bayar") {
+              statusBadge =
+                '<span class="badge-status bg-success text-white">Sudah Bayar</span>';
+            } else if (o.status === "diproses") {
+              statusBadge =
+                '<span class="badge-status bg-info text-dark">Diproses</span>';
+            } else if (o.status === "matang") {
+              statusBadge =
+                '<span class="badge-status bg-primary text-white">Matang</span>';
+            } else if (o.status === "disajikan") {
+              statusBadge =
+                '<span class="badge-status bg-success text-white">Disajikan</span>';
+            } else if (o.status === "batal") {
+              statusBadge =
+                '<span class="badge-status bg-danger text-white">Batal</span>';
+            } else {
+              statusBadge = `<span class="badge-status bg-light text-dark">${o.status}</span>`;
+            }
+          }
+
+          const paidBadge = o.paid
+            ? '<span class="badge-status bg-success text-white">Sudah</span>'
+            : '<span class="badge-status bg-secondary text-white">Belum</span>';
+
+          const itemsHtml = (o.items || [])
+            .map(
+              (i) => `${i.name} x${i.qty} (${formatRupiah(i.price * i.qty)})`
+            )
+            .join("<br>");
+
+          const isCanceled = o.status === "batal";
+          const canChangeNormalStatus = o.paid && !isCanceled;
+          const normalDisabled = canChangeNormalStatus ? "" : "disabled";
+          const cancelDisabled = isCanceled ? "disabled" : "";
+
+          const selectable = !isCanceled;
+          const checked =
+            selectedOrderIds.has(o.id) && selectable ? "checked" : "";
+          if (selectable) visibleIds.push(o.id);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+      <td>
+        <input type="checkbox"
+          class="form-check-input order-select"
+          data-id="${o.id}"
+          ${selectable ? "" : "disabled"}
+          ${checked}
+          onchange="toggleOrderSelection(${o.id}, this.checked)"
+        />
+      </td>
+      <td>${o.id}</td>
+      <td>${tname}</td>
+      <td>${o.order_code}</td>
+      <td>${timeStr}</td>
+      <td>${statusBadge}</td>
+      <td>${paidBadge}</td>
+      <td><small>${itemsHtml}</small></td>
+      <td>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary" onclick="setOrderStatus(${
+            o.id
+          },'diproses')" ${normalDisabled}>Diproses</button>
+          <button class="btn btn-outline-secondary" onclick="setOrderStatus(${
+            o.id
+          },'matang')" ${normalDisabled}>Matang</button>
+          <button class="btn btn-outline-secondary" onclick="setOrderStatus(${
+            o.id
+          },'disajikan')" ${normalDisabled}>Disajikan</button>
+          <button class="btn btn-outline-danger" onclick="setOrderStatus(${
+            o.id
+          },'batal')" ${cancelDisabled}>Batal</button>
+        </div>
+      </td>
+    `;
+          ordersTableBody.appendChild(tr);
+        });
+
+        if (visibleIds.length === 0) {
+          selectAllEl.checked = false;
+          selectAllEl.indeterminate = false;
+        } else {
+          let cnt = 0;
+          visibleIds.forEach((id) => {
+            if (selectedOrderIds.has(id)) cnt++;
+          });
+          if (cnt === 0) {
+            selectAllEl.checked = false;
+            selectAllEl.indeterminate = false;
+          } else if (cnt === visibleIds.length) {
+            selectAllEl.checked = true;
+            selectAllEl.indeterminate = false;
+          } else {
+            selectAllEl.checked = false;
+            selectAllEl.indeterminate = true;
+          }
+        }
+      }
+
+      window.toggleOrderSelection = function (id, checked) {
+        if (checked) selectedOrderIds.add(id);
+        else selectedOrderIds.delete(id);
+      };
+
+      window.setOrderStatus = async function (id, status) {
+        const res = await fetch(`${API_BASE}/orders.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "set_status",
+            order_id: id,
+            status: status,
+          }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert("Gagal ubah status: " + (data.error || ""), "danger");
+          return;
+        }
+        if (status === "batal") {
+          selectedOrderIds.delete(id);
+        }
+        showAlert("Status pesanan diubah ke " + status);
+        loadOrders();
+      };
+
+      document
+        .getElementById("orders-select-all")
+        .addEventListener("change", (e) => {
+          const checked = e.target.checked;
+          selectedOrderIds.clear();
+          ordersCache.forEach((o) => {
+            if (o.status !== "batal") {
+              if (checked) selectedOrderIds.add(o.id);
+            }
+          });
+          renderOrders();
+        });
+
+      // BULK STATUS PESANAN
+      async function bulkSetOrderStatus(status) {
+        if (selectedOrderIds.size === 0) {
+          showAlert("Tidak ada pesanan yang dipilih.", "warning");
+          return;
+        }
+        if (
+          status === "batal" &&
+          !confirm("Batalkan semua pesanan terpilih?")
+        ) {
+          return;
+        }
+        const ids = Array.from(selectedOrderIds);
+
+        const res = await fetch(`${API_BASE}/orders.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "bulk_set_status",
+            ids: ids,
+            status: status,
+          }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert(
+            "Gagal mengubah status pesanan: " + (data.error || ""),
+            "danger"
+          );
+          return;
+        }
+        if (status === "batal") {
+          selectedOrderIds.clear();
+        }
+        showAlert("Status pesanan terpilih diubah ke " + status);
+        loadOrders();
+      }
+
+      document
+        .getElementById("btn-orders-bulk-diproses")
+        .addEventListener("click", () => bulkSetOrderStatus("diproses"));
+      document
+        .getElementById("btn-orders-bulk-matang")
+        .addEventListener("click", () => bulkSetOrderStatus("matang"));
+      document
+        .getElementById("btn-orders-bulk-disajikan")
+        .addEventListener("click", () => bulkSetOrderStatus("disajikan"));
+      document
+        .getElementById("btn-orders-bulk-batal")
+        .addEventListener("click", () => bulkSetOrderStatus("batal"));
+
+      document
+        .getElementById("btn-reset-orders")
+        .addEventListener("click", async () => {
+          const u = prompt(
+            "Masukkan username admin untuk reset semua pesanan:"
+          );
+          const p = prompt("Masukkan password admin:");
+          if (!u || !p) {
+            showAlert("Username/password wajib diisi.", "danger");
+            return;
+          }
+          try {
+            const resLogin = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "login",
+                username: u,
+                password: p,
+              }),
+            });
+            const dataLogin = await resLogin.json();
+            if (!dataLogin.success) {
+              showAlert(
+                "Kredensial admin salah. Tidak bisa reset pesanan.",
+                "danger"
+              );
+              return;
+            }
+          } catch (e) {
+            showAlert("Gagal verifikasi admin.", "danger");
+            return;
+          }
+
+          if (
+            !confirm(
+              "Yakin ingin menghapus SEMUA pesanan? Tindakan ini tidak bisa dibatalkan."
+            )
+          )
+            return;
+
+          const res = await fetch(`${API_BASE}/orders.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "reset_all" }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            showAlert("Gagal reset pesanan: " + (data.error || ""), "danger");
+            return;
+          }
+          selectedOrderIds.clear();
+          showAlert("Semua pesanan direset.");
+          loadOrders();
+        });
+
+      // KUSTOMISASI FORM – FILL & SAVE
+      function fillCustomizationForm() {
+        const c = uiSettings.customer || {};
+        const k = uiSettings.kasir || {};
+
+        document.getElementById("cust-cafe-name").value = c.cafe_name || "";
+        document.getElementById("cust-banner-enabled").checked =
+          !!c.banner_enabled;
+        document.getElementById("cust-bg-color").value =
+          c.bg_color || "#f5f5f8";
+        document.getElementById("cust-navbar-color").value =
+          c.navbar_color || "#ffffff";
+        document.getElementById("cust-instagram").value =
+          c.footer_instagram || "";
+        document.getElementById("cust-tiktok").value = c.footer_tiktok || "";
+        document.getElementById("cust-facebook").value =
+          c.footer_facebook || "";
+
+        document.getElementById("kasir-cafe-name-input").value =
+          k.cafe_name || "";
+        document.getElementById("kasir-navbar-color-input").value =
+          k.navbar_color || "#ff7b54";
+      }
+
+      // Simpan UI customer
+      document
+        .getElementById("customer-ui-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const ui = uiSettings.customer || {};
+
+          ui.cafe_name =
+            document.getElementById("cust-cafe-name").value.trim() ||
+            "Cafe Cihuy";
+          ui.banner_enabled = document.getElementById(
+            "cust-banner-enabled"
+          ).checked;
+          ui.bg_color =
+            document.getElementById("cust-bg-color").value || "#f5f5f8";
+          ui.navbar_color =
+            document.getElementById("cust-navbar-color").value || "#ffffff";
+          ui.footer_instagram = document
+            .getElementById("cust-instagram")
+            .value.trim();
+          ui.footer_tiktok = document
+            .getElementById("cust-tiktok")
+            .value.trim();
+          ui.footer_facebook = document
+            .getElementById("cust-facebook")
+            .value.trim();
+
+          const logoFile = document.getElementById("cust-logo").files[0];
+          const bannerFile = document.getElementById("cust-banner").files[0];
+          const bgFile = document.getElementById("cust-bg-image").files[0];
+
+          try {
+            if (logoFile) {
+              ui.logo_url = await readFileAsDataURL(logoFile);
+            }
+            if (bannerFile) {
+              ui.banner_url = await readFileAsDataURL(bannerFile);
+            }
+            if (bgFile) {
+              ui.bg_image_url = await readFileAsDataURL(bgFile);
+            }
+          } catch (err) {
+            console.error(err);
+            showAlert("Gagal membaca file gambar.", "danger");
+            return;
+          }
+
+          try {
+            const res = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "save_ui",
+                section: "customer",
+                ui: ui,
+              }),
+            });
+            const data = await res.json();
+            if (!data.success) {
+              showAlert(
+                "Gagal menyimpan tampilan customer: " + (data.error || ""),
+                "danger"
+              );
+              return;
+            }
+            uiSettings.customer = ui;
+            showAlert("Tampilan customer berhasil disimpan.");
+          } catch (err) {
+            console.error(err);
+            showAlert(
+              "Terjadi kesalahan saat menyimpan tampilan customer.",
+              "danger"
+            );
+          }
+        });
+
+      // Simpan UI kasir
+      document
+        .getElementById("kasir-ui-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const ui = uiSettings.kasir || {};
+
+          ui.cafe_name =
+            document.getElementById("kasir-cafe-name-input").value.trim() ||
+            "Cafe Cihuy";
+          ui.navbar_color =
+            document.getElementById("kasir-navbar-color-input").value ||
+            "#ff7b54";
+
+          try {
+            const res = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "save_ui",
+                section: "kasir",
+                ui: ui,
+              }),
+            });
+            const data = await res.json();
+            if (!data.success) {
+              showAlert(
+                "Gagal menyimpan tampilan kasir: " + (data.error || ""),
+                "danger"
+              );
+              return;
+            }
+            uiSettings.kasir = ui;
+            applyKasirUI();
+            showAlert("Tampilan kasir berhasil disimpan.");
+          } catch (err) {
+            console.error(err);
+            showAlert(
+              "Terjadi kesalahan saat menyimpan tampilan kasir.",
+              "danger"
+            );
+          }
+        });
+
+      // Tambah admin baru
+      document
+        .getElementById("add-admin-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const superUser = document
+            .getElementById("admin-super-username")
+            .value.trim();
+          const superPass = document
+            .getElementById("admin-super-password")
+            .value.trim();
+          const newUser = document
+            .getElementById("admin-new-username")
+            .value.trim();
+          const newPass = document
+            .getElementById("admin-new-password")
+            .value.trim();
+
+          if (!superUser || !superPass || !newUser || !newPass) {
+            showAlert("Semua field admin wajib diisi.", "warning");
+            return;
+          }
+
+          try {
+            const res = await fetch(`${API_BASE}/settings.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "add_admin",
+                super_username: superUser,
+                super_password: superPass,
+                new_username: newUser,
+                new_password: newPass,
+              }),
+            });
+            const data = await res.json();
+            if (!data.success) {
+              showAlert(data.error || "Gagal menambah admin baru.", "danger");
+              return;
+            }
+            showAlert("Admin baru berhasil ditambahkan.");
+            document.getElementById("admin-new-username").value = "";
+            document.getElementById("admin-new-password").value = "";
+          } catch (err) {
+            console.error(err);
+            showAlert("Terjadi kesalahan saat menambah admin baru.", "danger");
+          }
+        });
+
+      // List admin (tanpa password)
+      document
+        .getElementById("btn-reload-admin-list")
+        .addEventListener("click", async () => {
+          const ul = document.getElementById("admin-list");
+          ul.innerHTML = '<li class="text-muted">Memuat...</li>';
+
+          try {
+            const res = await fetch(`${API_BASE}/settings.php?mode=get_admins`);
+            const data = await res.json();
+            ul.innerHTML = "";
+            if (!data || data.length === 0) {
+              ul.innerHTML = '<li class="text-muted">Belum ada admin.</li>';
+              return;
+            }
+            data.forEach((a) => {
+              const li = document.createElement("li");
+              li.textContent =
+                a.username + (a.is_super ? " (Super Admin)" : "");
+              ul.appendChild(li);
+            });
+          } catch (err) {
+            console.error(err);
+            ul.innerHTML =
+              '<li class="text-danger">Gagal memuat daftar admin.</li>';
+          }
+        });
+
+      // AUTO REFRESH PESANAN
+      setInterval(loadOrders, 4000);
+
+      function renderAll() {
+        loadMenu();
+        loadTables();
+        loadOrders();
+      }
+
+      checkLogin();
+    </script>
+  </body>
+</html>
+
